@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Custom Report</h2>
+  <p class="hint">Filter students, choose up to 6 fields, and export as a single PDF — a detail sheet for one student, or a table for many.</p>
+
+  <form method="post" action="{{ url_for('custom_report_generate') }}" id="reportForm">
+
+    <div class="section-title">1. Choose Fields (max 6 recommended)</div>
+    <div class="checkbox-grid">
+      {% for col, label in columns %}
+      <label><input type="checkbox" name="fields" value="{{ col }}" class="field-checkbox"
+        {% if col in ['Regno','NAME','BRANCH'] %}checked{% endif %}> {{ label }}</label>
+      {% endfor %}
+    </div>
+    <p class="hint" id="fieldCountHint">3 fields selected</p>
+
+    <div class="section-title">2. Filter &amp; Select Students</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Branch</label>
+        <select id="filterBranch">
+          <option value="">All</option>
+          {% for b in branches %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Admission Year</label>
+        <select id="filterYear">
+          <option value="">All</option>
+          {% for y in admin_years %}<option value="{{ y|int }}">{{ y|int }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Day Scholar / Hostel</label>
+        <select id="filterHD">
+          <option value="">All</option>
+          <option value="Dayscholar">Dayscholar</option>
+          <option value="Hostel">Hostel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Gender</label>
+        <select id="filterSex">
+          <option value="">All</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Search by name or register number (optional)</label>
+      <input type="text" id="filterQuery" placeholder="Type to narrow the list further">
+    </div>
+    <button type="button" class="btn secondary" id="loadStudentsBtn">Load Matching Students</button>
+    <button type="button" class="btn secondary" id="selectAllBtn" style="display:none;">Select All Shown</button>
+
+    <div id="studentListWrap" style="margin-top:16px; max-height:320px; overflow-y:auto; border:1px solid var(--border); border-radius:6px; display:none;">
+      <table class="data-table" id="studentList" style="width:100%;">
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="selectedTagsWrap" style="margin-top:16px;">
+      <div class="section-title">Selected Students (<span id="selectedCount">0</span>)</div>
+      <div id="selectedTags"></div>
+    </div>
+
+    <div id="hiddenRegnos"></div>
+
+    <div style="margin-top:24px;">
+      <button class="btn" type="submit">Generate PDF Report</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const selected = new Map(); // regno -> name
+
+function refreshFieldCount() {
+  const n = document.querySelectorAll('.field-checkbox:checked').length;
+  document.getElementById('fieldCountHint').textContent = n + ' field' + (n===1?'':'s') + ' selected' + (n>6 ? ' — more than 6 may not fit well on one page' : '');
+}
+document.querySelectorAll('.field-checkbox').forEach(cb => cb.addEventListener('change', refreshFieldCount));
+refreshFieldCount();
+
+function renderSelected() {
+  const wrap = document.getElementById('selectedTags');
+  const hidden = document.getElementById('hiddenRegnos');
+  document.getElementById('selectedCount').textContent = selected.size;
+  wrap.innerHTML = '';
+  hidden.innerHTML = '';
+  selected.forEach((name, regno) => {
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.innerHTML = `${name} (${regno}) <button type="button" data-regno="${regno}">&times;</button>`;
+    wrap.appendChild(tag);
+    const inp = document.createElement('input');
+    inp.type = 'hidden'; inp.name = 'regnos'; inp.value = regno;
+    hidden.appendChild(inp);
+  });
+  wrap.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => { selected.delete(btn.dataset.regno); renderSelected(); });
+  });
+}
+
+let lastResults = [];
+
+function loadStudents() {
+  const params = new URLSearchParams({
+    branch: document.getElementById('filterBranch').value,
+    admin_year: document.getElementById('filterYear').value,
+    hd: document.getElementById('filterHD').value,
+    sex: document.getElementById('filterSex').value,
+    q: document.getElementById('filterQuery').value,
+  });
+  fetch('/api/filter-students?' + params.toString())
+    .then(r => r.json())
+    .then(data => {
+      lastResults = data;
+      const tbody = document.querySelector('#studentList tbody');
+      tbody.innerHTML = '';
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td>No students match these filters.</td></tr>';
+      } else {
+        data.forEach(s => {
+          const tr = document.createElement('tr');
+          tr.style.cursor = 'pointer';
+          tr.innerHTML = `<td style="width:auto;">${s.NAME} <span class="hint">(${s.Regno} &middot; ${s.BRANCH||''})</span></td>`;
+          tr.addEventListener('click', () => { selected.set(s.Regno, s.NAME); renderSelected(); });
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('studentListWrap').style.display = 'block';
+      document.getElementById('selectAllBtn').style.display = data.length ? 'inline-block' : 'none';
+    });
+}
+
+document.getElementById('loadStudentsBtn').addEventListener('click', loadStudents);
+document.getElementById('selectAllBtn').addEventListener('click', () => {
+  lastResults.forEach(s => selected.set(s.Regno, s.NAME));
+  renderSelected();
+});
+
+document.getElementById('reportForm').addEventListener('submit', (e) => {
+  if (selected.size === 0) {
+    e.preventDefault();
+    alert('Please select at least one student first (click "Load Matching Students", then click students to add them).');
+  }
+});
+</script>
+{% endblock %}

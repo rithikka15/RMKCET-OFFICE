@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+{% set titles = {
+  'search': ('Student Search', 'Search by register number or name to view full student details.'),
+  'fee': ('Fee Management', 'Find a student to generate a fee receipt.'),
+  'bonafide': ('Bonafide Certificate', 'Find a student to generate a bonafide certificate.'),
+  'certificate': ('Certificates', 'Find a student to generate a bonafide certificate or fee receipt.')
+} %}
+{% set page_title, page_lead = titles.get(purpose, titles['search']) %}
+
+<div class="search-hero" style="padding-top:10px;">
+  <h1>{{ page_title }}</h1>
+  <p>{{ page_lead }}</p>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="e.g. 111622102001 or student name" autocomplete="off">
+    <div class="search-results" id="searchResults" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('searchInput');
+const results = document.getElementById('searchResults');
+const purpose = {{ purpose|tojson }};
+let timer = null;
+
+function targetUrl(regno) {
+  if (purpose === 'fee') return '/receipt/' + regno;
+  if (purpose === 'bonafide') return '/bonafide/' + regno;
+  return '/student/' + regno;
+}
+
+input.addEventListener('input', () => {
+  clearTimeout(timer);
+  const q = input.value.trim();
+  if (!q) { results.style.display = 'none'; results.innerHTML=''; return; }
+  timer = setTimeout(() => {
+    fetch('/api/search?q=' + encodeURIComponent(q))
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) {
+          results.innerHTML = '<div class="search-result-item">No matching students found.</div>';
+        } else {
+          results.innerHTML = data.map(s =>
+            `<div class="search-result-item" onclick="window.location='${targetUrl(s.Regno)}'">
+               <div>${s.NAME}</div>
+               <div class="reg">${s.Regno} &middot; ${s.BRANCH || ''}</div>
+             </div>`
+          ).join('');
+        }
+        results.style.display = 'block';
+      });
+  }, 200);
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.search-box')) results.style.display = 'none';
+});
+</script>
+{% endblock %}

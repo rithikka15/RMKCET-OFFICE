@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Bonafide Certificate</h2>
+  <p class="hint">{{ student.NAME }} &middot; {{ student.Regno }} &middot; {{ student.BRANCH }}</p>
+
+  <form method="post">
+    <div class="field-row">
+      <div class="field">
+        <label>Reference Number</label>
+        <input type="text" name="ref_no" placeholder="RMKCET/AO/2025-26/100" required>
+      </div>
+      <div class="field">
+        <label>Certificate Date</label>
+        <input type="text" name="cert_date" value="{{ today }}" required>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Academic Year</label>
+        <input type="text" name="academic_year" value="{{ default_academic_year }}" placeholder="2025-26" required>
+      </div>
+      <div class="field">
+        <label>Year of Study</label>
+        <select name="year_roman" required>
+          {% for y in ['I','II','III','IV'] %}
+          <option value="{{ y }}" {% if y == default_year_roman %}selected{% endif %}>{{ y }} Year</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Purpose (optional — leave blank for the standard education-loan wording)</label>
+      <input type="text" name="purpose" placeholder="This certificate is issued to enable the student to apply for Education Loan.">
+    </div>
+    <p class="hint">Fee amounts on the certificate are pulled from the fee structure configured for the selected year in <a href="{{ url_for('settings_page') }}">Settings</a>.</p>
+    <button class="btn" type="submit">Generate PDF</button>
+    <a class="btn secondary" href="{{ url_for('student_detail', regno=student.Regno) }}">Back</a>
+  </form>
+</div>
+{% endblock %}

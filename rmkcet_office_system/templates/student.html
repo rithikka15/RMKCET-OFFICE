@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>{{ student.NAME }}</h2>
+  <p class="hint">Register No. {{ student.Regno }} &middot; {{ student.BRANCH }}
+    {% if year_roman %} &middot; Year {{ year_roman }}{% endif %}
+  </p>
+
+  <div class="actions">
+    <a class="btn" href="{{ url_for('bonafide', regno=student.Regno) }}">Generate Bonafide Certificate</a>
+    <a class="btn gold" href="{{ url_for('receipt', regno=student.Regno) }}">Generate Fee Receipt</a>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Student Details</h3>
+  <table class="data-table">
+    {% for col, label in columns %}
+    <tr><th>{{ label }}</th><td>{{ student[col] if student[col] is not none else '' }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

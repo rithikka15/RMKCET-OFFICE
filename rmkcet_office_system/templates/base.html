@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}RMKCET Office System{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a href="{{ url_for('index') }}" class="brand">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="RMK College logo" class="brand-logo">
+    <span>RMK College of Engineering and Technology</span>
+  </a>
+  <nav>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('students_search') }}">Students</a>
+    <a href="{{ url_for('coming_soon', key='attendance') }}">Attendance</a>
+    <a href="{{ url_for('coming_soon', key='results') }}">Results</a>
+    <a href="{{ url_for('custom_report') }}">Reports</a>
+    <a href="{{ url_for('students_search', purpose='certificate') }}">Certificates</a>
+    <a href="{{ url_for('settings_page') }}">Settings</a>
+  </nav>
+</header>
+
+{% block full_width %}{% endblock %}
+
+<main class="container {% block container_class %}{% endblock %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  Internal use only &middot; RMKCET Administrative Office
+</footer>
+</body>
+</html>

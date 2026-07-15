@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card">
+  <h2>Fee Structure</h2>
+  <p class="hint">These amounts populate the Bonafide Certificate table and the suggested Fee Receipt amounts for each year. Update them whenever fees are revised.</p>
+  <form method="post">
+    <input type="hidden" name="action" value="save_fees">
+    <table class="fee-table">
+      <tr>
+        <th>Fee Head</th>
+        {% for y in ['I','II','III','IV'] %}<th>{{ y }} Year</th>{% endfor %}
+      </tr>
+      {% for key, label in [('tuition','Tuition Fees'),('development','Development Fees'),
+                             ('tp','Training & Placement Fees'),('hostel','Hostel'),
+                             ('breakfast_lunch','Breakfast & Lunch Fees'),
+                             ('materials_books','Online Materials & Books'),
+                             ('transport','Transport Fees')] %}
+      <tr>
+        <td>{{ label }}</td>
+        {% for y in ['I','II','III','IV'] %}
+        <td><input type="number" step="1" name="{{ y }}_{{ key }}" value="{{ fee_structure.get(y, {}).get(key, 0)|int }}"></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:16px;"><button class="btn" type="submit">Save Fee Structure</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>College Details</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="save_settings">
+    <div class="field">
+      <label>College Name</label>
+      <input type="text" name="college_name" value="{{ settings.college_name }}">
+    </div>
+    <div class="field">
+      <label>Subtitle</label>
+      <input type="text" name="college_subtitle" value="{{ settings.college_subtitle }}">
+    </div>
+    <div class="field">
+      <label>Accreditation Line</label>
+      <input type="text" name="college_accreditation" value="{{ settings.college_accreditation }}">
+    </div>
+    <div class="field">
+      <label>Address</label>
+      <input type="text" name="college_address" value="{{ settings.college_address }}">
+    </div>
+    <div class="field">
+      <label>Current Academic Year (start year, e.g. 2025 for "2025-26")</label>
+      <input type="number" name="current_academic_year_start" value="{{ settings.current_academic_year_start }}">
+      <p class="hint">Used to work out each student's current year of study (I/II/III/IV) from their admission year. Update this once a year, in June/July.</p>
+    </div>
+    <div class="field">
+      <label>Faculty Members (shown on the dashboard — no faculty data source exists yet, so this is entered manually)</label>
+      <input type="number" name="faculty_count" value="{{ settings.faculty_count|default(0) }}">
+    </div>
+    <button class="btn" type="submit">Save College Details</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Student Data</h2>
+  <p class="hint">Currently loaded: <strong>{{ student_count }}</strong> student records.</p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="action" value="reimport">
+    <div class="field">
+      <label>Upload an updated master Excel sheet (optional — leave blank to just re-import the current file)</label>
+      <input type="file" name="excel_file" accept=".xlsx">
+    </div>
+    <button class="btn gold" type="submit">Re-import Student Data</button>
+  </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Analytics Dashboard</h2>
+  <p class="hint">All figures below are computed live from the {{ stats.total_students }} student records currently loaded.</p>
+</div>
+
+<div class="card">
+  <h3>Students by Branch</h3>
+  {% set max_branch = data.by_branch | map(attribute='c') | max %}
+  {% for row in data.by_branch %}
+  <div class="bar-row">
+    <div class="bar-label">{{ row.BRANCH }}</div>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (row.c / max_branch * 100)|round(1) }}%;">{{ row.c }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3>Students by Admission Year</h3>
+  {% set max_year = data.by_year | map(attribute='c') | max %}
+  {% for row in data.by_year %}
+  <div class="bar-row">
+    <div class="bar-label">{{ row.ADMINYEAR }}</div>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (row.c / max_year * 100)|round(1) }}%;">{{ row.c }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="field-row">
+  <div class="card" style="flex:1;">
+    <h3>Gender Split</h3>
+    {% set max_g = data.by_gender | map(attribute='c') | max %}
+    {% for row in data.by_gender %}
+    <div class="bar-row">
+      <div class="bar-label">{{ row.SEX }}</div>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ (row.c / max_g * 100)|round(1) }}%;">{{ row.c }}</div></div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="card" style="flex:1;">
+    <h3>Hosteller / Day Scholar</h3>
+    {% set max_hd = data.by_hd | map(attribute='c') | max %}
+    {% for row in data.by_hd %}
+    <div class="bar-row">
+      <div class="bar-label">{{ row.HD }}</div>
+      <div class="bar-track"><div class="bar-fill" style="width: {{ (row.c / max_hd * 100)|round(1) }}%;">{{ row.c }}</div></div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if data.by_quota %}
+<div class="card">
+  <h3>Admission Quota</h3>
+  {% set max_q = data.by_quota | map(attribute='c') | max %}
+  {% for row in data.by_quota %}
+  <div class="bar-row">
+    <div class="bar-label">{{ row.GOVTMANGT }}</div>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ (row.c / max_q * 100)|round(1) }}%;">{{ row.c }}</div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

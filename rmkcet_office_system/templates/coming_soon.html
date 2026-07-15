@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card info-hero">
+  <div class="icon-lg">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+  </div>
+  <h2>{{ title }}</h2>
+  <p class="hint" style="max-width:480px; margin:0 auto;">{{ description }}</p>
+  <div style="margin-top:22px;"><a class="btn secondary" href="{{ url_for('index') }}">Back to Dashboard</a></div>
+</div>
+{% endblock %}

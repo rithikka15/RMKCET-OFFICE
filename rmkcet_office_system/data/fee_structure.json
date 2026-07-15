@@ -1,0 +1,38 @@
+{
+  "I": {
+    "tuition": 0,
+    "development": 0,
+    "tp": 0,
+    "hostel": 0,
+    "breakfast_lunch": 0,
+    "materials_books": 0,
+    "transport": 0
+  },
+  "II": {
+    "tuition": 125000,
+    "development": 5000,
+    "tp": 15000,
+    "hostel": 0,
+    "breakfast_lunch": 17000,
+    "materials_books": 10000,
+    "transport": 34100
+  },
+  "III": {
+    "tuition": 0,
+    "development": 0,
+    "tp": 0,
+    "hostel": 0,
+    "breakfast_lunch": 0,
+    "materials_books": 0,
+    "transport": 0
+  },
+  "IV": {
+    "tuition": 0,
+    "development": 0,
+    "tp": 0,
+    "hostel": 0,
+    "breakfast_lunch": 0,
+    "materials_books": 0,
+    "transport": 0
+  }
+}

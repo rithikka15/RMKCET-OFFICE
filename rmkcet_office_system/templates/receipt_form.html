@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Fee Receipt</h2>
+  <p class="hint">{{ student.NAME }} &middot; {{ student.Regno }} &middot; {{ student.BRANCH }}</p>
+
+  <form method="post">
+    <div class="field-row">
+      <div class="field">
+        <label>Receipt No.</label>
+        <input type="text" name="receipt_no" required>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="text" name="receipt_date" value="{{ today }}" required>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Mode of Payment</label>
+        <select name="mode_of_pymt">
+          <option value="ONLINE">ONLINE</option>
+          <option value="DD">DD</option>
+          <option value="CASH">CASH</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Degree / Year</label>
+        <input type="text" name="degree_year" value="{{ default_degree_year }}" required>
+      </div>
+    </div>
+
+    <div class="section-title">Main Fees</div>
+    <table class="fee-table">
+      <tr><th>Particulars</th><th>Amount (Rs.)</th></tr>
+      {% for p in main_particulars %}
+      <tr>
+        <td>{{ p }}</td>
+        <td><input type="number" step="1" name="main_{{ loop.index0 }}" value="{{ main_defaults[p]|int }}"></td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div class="section-title">Miscellaneous (Optional)</div>
+    <p class="hint">Only printed as a second page if any amount below is greater than zero.</p>
+    <table class="fee-table">
+      <tr><th>Particulars</th><th>Amount (Rs.)</th></tr>
+      {% for p in misc_particulars %}
+      <tr>
+        <td>{{ p }}</td>
+        <td><input type="number" step="1" name="misc_{{ loop.index0 }}" value="{{ misc_defaults[p]|int }}"></td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <div style="margin-top:20px;">
+      <button class="btn" type="submit">Generate PDF</button>
+      <a class="btn secondary" href="{{ url_for('student_detail', regno=student.Regno) }}">Back</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
